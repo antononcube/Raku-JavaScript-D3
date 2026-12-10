@@ -420,6 +420,7 @@ sub radial-axis-render(@data, @dimensions,
                        UInt :plot-label-font-size(:$title-font-size) = 16,
                        Str :plot-label-color(:$title-color) = 'Black',
                        Str :x-label(:$x-axis-label) = '',
+                       :$axis-label-color is copy = Whatever,
                        :x-label-color(:$x-axis-label-color) is copy = Whatever,
                        :x-label-font-size(:$x-axis-label-font-size) is copy = Whatever,
                        Str :y-label(:$y-axis-label) = '',
@@ -438,6 +439,9 @@ sub radial-axis-render(@data, @dimensions,
         JavaScript::D3::Utilities::ProcessLabelsColorsAndFontSizes(
             :$title-color, :$title-font-size, :$x-axis-label-color, :$x-axis-label-font-size,
             :$y-axis-label-color, :$y-axis-label-font-size);
+
+    if $axis-label-color.isa(Whatever) { $axis-label-color = $x-axis-label-color}
+
     $margins = JavaScript::D3::Utilities::ProcessMargins($margins);
     my $grid-shape = 'circle';
     if $grid-lines ~~ Str:D {
@@ -467,18 +471,35 @@ sub radial-axis-render(@data, @dimensions,
                    JavaScript::D3::CodeSnippets::GetRadialAxisPlotPart(),
                    $show-legend ?? JavaScript::D3::CodeSnippets::GetLegendCode() !! ''].join("\n");
     my $res = $jsChart
-        .subst('$DATA', to-json(@normalized, :!pretty)).subst('$DIMENSIONS', to-json(@dimensions, :!pretty))
-        .subst('$DOMAINS', to-json(@domains, :!pretty)).subst('$AXIS_DIMENSIONS', to-json(@axis-dimensions, :!pretty))
-        .subst('$BACKGROUND_COLOR', '"' ~ $background ~ '"').subst('$COLOR_SCHEME', $color-scheme.starts-with('scheme') ?? $color-scheme !! 'scheme' ~ $color-scheme.tc)
-        .subst(:g, '$HAS_GROUPS', $has-groups ?? 'true' !! 'false').subst(:g, '$LINE_COLOR', '"' ~ $stroke-color ~ '"').subst('$STROKE_WIDTH', $stroke-width)
-        .subst(:g, '$FILLING', $filling ?? 'true' !! 'false')
-        .subst('$GRID_SHAPE', $grid-shape).subst('$GRID_LINES_COLOR', '"' ~ $grid-lines-color ~ '"', :g)
-        .subst(:g, '$GRID_LINES', $grid-lines.max)
-        .subst(:g, '$AXIS_LABEL_COLOR', '"' ~ $y-axis-label-color ~ '"').subst('$WIDTH', $width.Str).subst('$HEIGHT', $height.Str)
-        .subst('$TITLE_FONT_SIZE', $title-font-size).subst('$TITLE_FILL', '"' ~ $title-color ~ '"').subst('$TITLE', '"' ~ $title ~ '"')
-        .subst('$X_AXIS_LABEL_FONT_SIZE', $x-axis-label-font-size).subst('$X_AXIS_LABEL_FILL', '"' ~ $x-axis-label-color ~ '"').subst('$X_AXIS_LABEL', '"' ~ $x-axis-label ~ '"')
-        .subst('$Y_AXIS_LABEL_FONT_SIZE', $y-axis-label-font-size).subst('$Y_AXIS_LABEL_FILL', '"' ~ $y-axis-label-color ~ '"').subst('$Y_AXIS_LABEL', '"' ~ $y-axis-label ~ '"')
-        .subst('$MARGINS', to-json($margins, :!pretty)).subst(:g, '$LEGEND_X_POS', 'width + 12').subst(:g, '$LEGEND_Y_POS', '0').subst(:g, '$LEGEND_Y_GAP', '22');
+            .subst('$DATA', to-json(@normalized, :!pretty))
+            .subst('$DIMENSIONS', to-json(@dimensions, :!pretty))
+            .subst('$DOMAINS', to-json(@domains, :!pretty))
+            .subst('$AXIS_DIMENSIONS', to-json(@axis-dimensions, :!pretty))
+            .subst('$BACKGROUND_COLOR', '"' ~ $background ~ '"')
+            .subst('$COLOR_SCHEME', $color-scheme.starts-with('scheme') ?? $color-scheme !! 'scheme' ~ $color-scheme.tc)
+            .subst(:g, '$HAS_GROUPS', $has-groups ?? 'true' !! 'false')
+            .subst(:g, '$LINE_COLOR', '"' ~ $stroke-color ~ '"')
+            .subst('$STROKE_WIDTH', $stroke-width)
+            .subst(:g, '$FILLING', $filling ?? 'true' !! 'false')
+            .subst('$GRID_SHAPE', $grid-shape)
+            .subst('$GRID_LINES_COLOR', '"' ~ $grid-lines-color ~ '"', :g)
+            .subst(:g, '$GRID_LINES', $grid-lines.max)
+            .subst('$AXIS_LABEL_COLOR', '"' ~ $axis-label-color ~ '"', :g)
+            .subst('$WIDTH', $width.Str)
+            .subst('$HEIGHT', $height.Str)
+            .subst('$TITLE_FONT_SIZE', $title-font-size)
+            .subst('$TITLE_FILL', '"' ~ $title-color ~ '"')
+            .subst('$TITLE', '"' ~ $title ~ '"')
+            .subst('$X_AXIS_LABEL_FONT_SIZE', $x-axis-label-font-size)
+            .subst('$X_AXIS_LABEL_FILL', '"' ~ $x-axis-label-color ~ '"')
+            .subst('$X_AXIS_LABEL', '"' ~ $x-axis-label ~ '"')
+            .subst('$Y_AXIS_LABEL_FONT_SIZE', $y-axis-label-font-size)
+            .subst('$Y_AXIS_LABEL_FILL', '"' ~ $y-axis-label-color ~ '"')
+            .subst('$Y_AXIS_LABEL', '"' ~ $y-axis-label ~ '"')
+            .subst('$MARGINS', to-json($margins, :!pretty))
+            .subst(:g, '$LEGEND_X_POS', 'width + 12')
+            .subst(:g, '$LEGEND_Y_POS', '0')
+            .subst(:g, '$LEGEND_Y_GAP', '22');
     JavaScript::D3::CodeSnippets::WrapIt($res, :$format, :$div-id);
 }
 
