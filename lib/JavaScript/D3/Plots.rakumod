@@ -386,7 +386,7 @@ our multi RadialAxisPlot(@data where (@data.elems > 0 && @data.all ~~ Map), *%op
     die 'Each radial-axis dataset is expected to have the same keys.'
     unless [&&] @data.map({ parallel-axis-dimensions($_) eqv @dimensions });
     my @records = @data.kv.map(-> $i, %row {
-        %(group => "Series {$i + 1}", values => (@dimensions Z=> @dimensions.map({ %row{$_} })).Hash)
+        %(group => %row<group> // "Series {$i + 1}", values => (@dimensions Z=> @dimensions.map({ %row{$_} })).Hash)
     }).Array;
     radial-axis-render(@records, @dimensions, :has-groups, |%options);
 }
@@ -430,8 +430,7 @@ sub radial-axis-render(@data, @dimensions,
                        :$grid-lines is copy = False,
                        Str :$grid-lines-color = 'lightgray',
                        :$margins is copy = Whatever,
-                       :$legends = Whatever,
-                       Bool :$legend = False,
+                       :legend(:$legends) = Whatever,
                        Bool :$filling = True,
                        Numeric :$stroke-width = 1.5,
                        Str :$format = 'jupyter', :$div-id = Whatever) {
@@ -459,7 +458,7 @@ sub radial-axis-render(@data, @dimensions,
         when Whatever { $same-ranges ?? @dimensions.head !! @dimensions }
         default { die 'The argument axes is expected to be a Boolean or Whatever.'; }
     };
-    my Bool $show-legend = $has-groups && ($legend || $legends ~~ Bool:D && $legends || $legends ~~ Whatever);
+    my Bool $show-legend = $has-groups && ($legends ~~ Bool:D && $legends || $legends ~~ Whatever);
     if $show-legend {
         my $max-group-chars = @normalized.map(*<group>.chars).max;
         $margins<right> = max($margins<right>, ($max-group-chars + 4) * 12);
