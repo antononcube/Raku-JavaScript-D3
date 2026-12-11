@@ -608,6 +608,42 @@ center.selectAll("text.radial-axis-label")
     .style("font-size", "12px")
     .text(function(d) { return d; });
 
+center.selectAll("g.radial-axis-ticks")
+    .data($AXIS_TICK_DIMENSIONS)
+    .join("g")
+      .attr("class", "radial-axis-ticks")
+      .each(function(dimension) {
+        var tickLength = 6;
+        var tickValues = radial[dimension].ticks(4);
+        var tickFormat = radial[dimension].tickFormat(4);
+        var sin = Math.sin(angle(dimension));
+        var cos = Math.cos(angle(dimension));
+        var ticks = d3.select(this).selectAll("g.radial-axis-tick")
+          .data(tickValues)
+          .join("g")
+            .attr("class", "radial-axis-tick");
+
+        ticks.selectAll("line")
+          .data(function(value) { return [value]; })
+          .join("line")
+            .attr("x1", function(value) { return radial[dimension](value) * sin - tickLength * cos / 2; })
+            .attr("y1", function(value) { return -radial[dimension](value) * cos - tickLength * sin / 2; })
+            .attr("x2", function(value) { return radial[dimension](value) * sin + tickLength * cos / 2; })
+            .attr("y2", function(value) { return -radial[dimension](value) * cos + tickLength * sin / 2; })
+            .attr("stroke", $AXIS_LABEL_COLOR);
+
+        ticks.selectAll("text")
+          .data(function(value) { return [value]; })
+          .join("text")
+            .attr("x", function(value) { return radial[dimension](value) * sin + 6 * cos; })
+            .attr("y", function(value) { return -radial[dimension](value) * cos + 6 * sin; })
+            .attr("text-anchor", "middle")
+            .attr("dominant-baseline", "middle")
+            .style("fill", $AXIS_LABEL_COLOR)
+            .style("font-size", "10px")
+            .text(function(value) { return tickFormat(value); });
+      });
+
 var radialLine = d3.lineRadial()
   .defined(function(d) { return d.value !== null; })
   .angle(function(d) { return angle(d.dimension); })

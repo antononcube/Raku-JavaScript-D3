@@ -3,7 +3,7 @@ use v6.d;
 use Test;
 use JavaScript::D3;
 
-plan 26;
+plan 34;
 
 my $list = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :title<Radar>, :axes, :grid-lines<circle>);
 ok $list.chars > 0, 'numeric values produce a radial-axis plot';
@@ -12,6 +12,19 @@ like $list, / '2 * Math.PI * dimensions.indexOf(dimension) / dimensions.length' 
 like $list, / 'var dimensions = ["1","2","3","4"]' /, 'list positions label the axes';
 like $list, / 'var domains = [[2,7],[2,7],[2,7],[2,7]]' /, 'the default range is shared by all axes';
 like $list, / '.data(["1","2","3","4"])' /, 'axes true shows every radial axis';
+like $list, / 'radial-axis-ticks' /, 'axis ticks are shown by default';
+like $list, / 'radial[dimension].ticks(4)' /, 'axis tick values are derived from each radial scale';
+like $list, / '.text(function(value) { return tickFormat(value); })' /, 'axis tick values are formatted as labels';
+my $first-ticks = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :axes, :axes-ticks(1));
+ok $first-ticks.contains("selectAll(\"g.radial-axis-ticks\")\n    .data([\"1\"])"), 'axes-ticks 1 shows ticks on the first vertical axis';
+my $whatever-ticks = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :axes, :axes-ticks(Whatever));
+ok $whatever-ticks.contains("selectAll(\"g.radial-axis-ticks\")\n    .data([\"1\"])"), 'axes-ticks Whatever shows ticks on the first vertical axis';
+my $all-ticks = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :axes, :axes-ticks('all'));
+ok $all-ticks.contains("selectAll(\"g.radial-axis-ticks\")\n    .data([\"1\",\"2\",\"3\",\"4\"])"), 'axes-ticks all shows ticks on every axis';
+my $true-ticks = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :axes, :axes-ticks(True));
+ok $true-ticks.contains("selectAll(\"g.radial-axis-ticks\")\n    .data([\"1\",\"2\",\"3\",\"4\"])"), 'axes-ticks True shows ticks on every axis';
+my $no-ticks = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :!axes-ticks);
+ok $no-ticks.contains("selectAll(\"g.radial-axis-ticks\")\n    .data([])"), 'axis ticks can be disabled';
 like $list, / 'd3.range(1, 5 + 1)' /, 'circle grid lines are configurable';
 like $list, / 'if (!true) { return "none"; }' /, 'filling defaults to true';
 

@@ -428,6 +428,7 @@ sub radial-axis-render(@data, @dimensions,
                        :y-label-font-size(:$y-axis-label-font-size) is copy = Whatever,
                        :$plot-range = Whatever,
                        :$axes = Whatever,
+                       :$axes-ticks = Whatever,
                        :$grid-lines is copy = False,
                        Str :$grid-lines-color = 'lightgray',
                        :$margins is copy = Whatever,
@@ -462,6 +463,13 @@ sub radial-axis-render(@data, @dimensions,
         when Whatever { $same-ranges ?? @dimensions.head !! @dimensions }
         default { die 'The argument axes is expected to be a Boolean or Whatever.'; }
     };
+    my @axis-tick-dimensions = do given $axes-ticks {
+        when Bool:D { $_ ?? @dimensions !! () }
+        when Numeric:D { $_ == 1 ?? @dimensions.head !! die 'The numeric argument axes-ticks is expected to be 1.'; }
+        when Whatever { @dimensions.head }
+        when Str:D { .lc eq 'all' ?? @dimensions !! die 'The string argument axes-ticks is expected to be "all".'; }
+        default { die 'The argument axes-ticks is expected to be False, True, 1, "all", or Whatever.'; }
+    };
     my Bool $show-legend = $has-groups && ($legends ~~ Bool:D && $legends || $legends ~~ Whatever);
     if $show-legend {
         my $max-group-chars = @normalized.map(*<group>.chars).max;
@@ -474,7 +482,8 @@ sub radial-axis-render(@data, @dimensions,
             .subst('$DATA', to-json(@normalized, :!pretty))
             .subst('$DIMENSIONS', to-json(@dimensions, :!pretty))
             .subst('$DOMAINS', to-json(@domains, :!pretty))
-            .subst('$AXIS_DIMENSIONS', to-json(@axis-dimensions, :!pretty))
+            .subst('$AXIS_DIMENSIONS', to-json(@axis-dimensions, :!pretty), :g)
+            .subst('$AXIS_TICK_DIMENSIONS', to-json(@axis-tick-dimensions, :!pretty))
             .subst('$BACKGROUND_COLOR', '"' ~ $background ~ '"')
             .subst('$COLOR_SCHEME', $color-scheme.starts-with('scheme') ?? $color-scheme !! 'scheme' ~ $color-scheme.tc)
             .subst(:g, '$HAS_GROUPS', $has-groups ?? 'true' !! 'false')
