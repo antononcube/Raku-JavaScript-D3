@@ -396,8 +396,12 @@ sub radial-axis-range(@data, @dimensions, $plot-range --> Array:D) {
     my @shared = @numeric.elems ?? (@numeric.min, @numeric.max) !! (0, 1);
     @shared = (0, @shared[1] == 0 ?? 1 !! @shared[1]) if @shared[0] == @shared[1];
     given $plot-range {
-        when Whatever { return @dimensions.map({ @shared.Array }).Array; }
-        when Positional && .elems == 2 && .all ~~ Numeric { return @dimensions.map({ $_.List }).Array; }
+        when Whatever {
+            return @dimensions.map({ @shared.Array }).Array;
+        }
+        when Positional && .elems == 2 && .all ~~ Numeric {
+            return @dimensions.map({ $plot-range.List }).Array;
+        }
         when Map {
             die 'Each plot-range map value is expected to be a two-number range.'
             unless [&&] @dimensions.map(-> $dimension {
@@ -419,10 +423,10 @@ sub radial-axis-render(@data, @dimensions,
                        Str :plot-label(:$title) = '',
                        UInt :plot-label-font-size(:$title-font-size) = 16,
                        Str :plot-label-color(:$title-color) = 'Black',
-                       Str :x-label(:$x-axis-label) = '',
+                       Str :axis-label(:$x-axis-label) = '',
                        :$axis-label-color is copy = Whatever,
                        :x-label-color(:$x-axis-label-color) is copy = Whatever,
-                       :x-label-font-size(:$x-axis-label-font-size) is copy = Whatever,
+                       :axis-label-font-size(:$x-axis-label-font-size) is copy = Whatever,
                        Str :y-label(:$y-axis-label) = '',
                        :y-label-color(:$y-axis-label-color) is copy = Whatever,
                        :y-label-font-size(:$y-axis-label-font-size) is copy = Whatever,
