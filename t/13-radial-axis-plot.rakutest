@@ -3,7 +3,7 @@ use v6.d;
 use Test;
 use JavaScript::D3;
 
-plan 34;
+plan 36;
 
 my $list = js-d3-radial-axis-plot([2, 5, 3, 7], :format<asis>, :title<Radar>, :axes, :grid-lines<circle>);
 ok $list.chars > 0, 'numeric values produce a radial-axis plot';
@@ -48,6 +48,10 @@ like $map, / '.data(["bumble"])' /, 'default axes show only one spoke when range
 my $per-axis = js-d3-radial-axis-plot(%(a => 1, b => 2, c => 3), :format<asis>, :plot-range(%(a => [0, 2], b => [0, 4], c => [0, 6])));
 like $per-axis, / 'var domains = [[0,2],[0,4],[0,6]]' /, 'per-axis ranges are supported';
 like $per-axis, / '.data(["a","b","c"])' /, 'different ranges show every axis by default';
+
+my $named-shared-range = js-d3-radial-axis-plot(%(a => -1, b => 2, c => 7), :format<asis>, :plot-range([0, 4]));
+like $named-shared-range, / 'var domains = [[0,4],[0,4],[0,4]]' /, 'a shared range is expanded for named axes';
+like $named-shared-range, / '.range([0, radius]).clamp(true)' /, 'radial scales clamp out-of-range values to prevent negative radii';
 
 my $multi = js-d3-radial-axis-plot([%(a => 1, b => 2, c => 3), %(a => 3, b => 2, c => 1)], :format<asis>, :color-palette<Paired>, :legend);
 like $multi, / '"group":"Series 2"' /, 'multiple maps form grouped radial series';

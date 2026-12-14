@@ -557,7 +557,7 @@ var angle = function(dimension) {
 };
 var radial = {};
 dimensions.forEach(function(d, i) {
-  radial[d] = d3.scaleLinear().domain(domains[i]).nice().range([0, radius]);
+  radial[d] = d3.scaleLinear().domain(domains[i]).nice().range([0, radius]).clamp(true);
 });
 
 var myColor = d3.scaleOrdinal()
