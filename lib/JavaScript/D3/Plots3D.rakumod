@@ -270,7 +270,8 @@ our multi ListLinePlot3D(@data where @data.all ~~ Map,
         when $_.isa(Whatever) { 'd3.schemeSet2' }
         when $_ ~~ Str:D && $_.starts-with('d3.scheme') { $_ }
         when $_ ~~ Str:D && $_.starts-with('scheme') { 'd3.' ~ $_ }
-        when $_ ~~ Str:D { 'd3.scheme' ~ $_.tc; }
+        when $_ ~~ Str:D && ((JavaScript::D3::Utilities::get-named-colors{$_}:exists) || $_.starts-with('#')) { [$_, $_].&to-json }
+        when $_ ~~ Str:D { 'd3.scheme' ~ $_.tc }
         when $_ ~~ (Array:D | List:D | Seq:D) { $_.Array.&to-json }
         default {
             die 'The value of $color-scheme is expected to be a string, a list of strings, or Whatever.'
@@ -365,7 +366,6 @@ our multi ListLinePlot3D(@data where @data.all ~~ Map,
             .subst(:g, '$POINT_COLOR', '"' ~ $stroke-color ~ '"', :g)
             .subst(:g, '$LINE_COLOR', '"' ~ $stroke-color ~ '"', :g)
             .subst(:g, '$COLOR_SCHEME', $color-scheme)
-            .subst(:g, '$POINT_RADIUS', round($point-size / 2), :g)
             .subst(:g, '$POINT_RADIUS', round($point-size / 2), :g)
             .subst(:g, '$STROKE_WIDTH', $stroke-width)
             .subst(:g, '$WIDTH', $width.Str)

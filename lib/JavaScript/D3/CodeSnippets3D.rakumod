@@ -639,7 +639,7 @@ function render3DTrajectory(width, height) {
       .attr("class", "trajectory")
       .attr("fill", "none")
       .attr("stroke", function(d) { return color(d.group); })
-      .attr("stroke-width", 3)
+      .attr("stroke-width", $STROKE_WIDTH)
       .attr("stroke-linejoin", "round")
       .attr("stroke-linecap", "round")
       .attr("d", function(d) {
@@ -657,7 +657,7 @@ function render3DTrajectory(width, height) {
       .attr("class", "point")
       .attr("fill", function(d) { return color(d.group); })
       .attr("stroke", "black")
-      .attr("stroke-width", 0.4)
+      .attr("stroke-width", $POINT_RADIUS)
       .attr("cx", function(d) { return d.projected.x; })
       .attr("cy", function(d) { return d.projected.y; })
       .attr("r", function(d) { return Math.max($POINT_RADIUS, 2 * $POINT_RADIUS - 0.2 + 0.02 * d.rotated.z); });
